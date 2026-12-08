@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BM Pocket</title>
+<meta name="claude:search" content="A mobile Bahasa Melayu phrasebook and study app for international students in Malaysia preparing for MPU Bahasa Melayu Komunikasi. Learn phrases with audio, flip flashcards and take a mock quiz, switching between formal Baku and casual Pasar. Emerald, cream and slate.">
+<style>
+:root{--bg:#faf5e9;--card:#fffdf7;--ink:#334155;--mut:#64748b;--em:#2f7d63;--soft:#dcefe4;--line:#e6dfcd;--on:#fff;--bad:#a83f4b;--badbg:#f8e3e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17201f;--card:#202c2a;--ink:#e8e6dc;--mut:#a3b0b5;--em:#7cc7a8;--soft:#24453a;--line:#34433f;--on:#10201a;--bad:#f0a0a8;--badbg:#472a2e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17201f;--card:#202c2a;--ink:#e8e6dc;--mut:#a3b0b5;--em:#7cc7a8;--soft:#24453a;--line:#34433f;--on:#10201a;--bad:#f0a0a8;--badbg:#472a2e}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:480px;margin:auto;padding:0 16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-top:12px;padding-bottom:10px;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1,h2,.bm{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.2}
+h1{font-size:1.5rem;color:var(--em)}h2{font-size:1.15rem;margin:8px 0 14px}
+button{font:600 .9rem Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.primary,[aria-pressed="true"]{background:var(--em);border-color:var(--em);color:var(--on)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.mode button{font-size:.8rem;line-height:1.25;padding:6px}
+main{padding-bottom:96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:16px;margin-bottom:14px}
+.bm{font-size:1.35rem;font-weight:800}
+.say{color:var(--em);font-weight:600;font-size:.9rem;margin:6px 0 2px}
+p{margin:4px 0}.mut{color:var(--mut);font-size:.88rem}
+.tip{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:.85rem;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--em);transition:width .3s}
+.flip{display:block;width:100%;min-height:260px;perspective:900px;background:none;border:0;padding:0;margin-bottom:12px}
+.inner{display:grid;transform-style:preserve-3d;transition:transform .45s;min-height:260px}.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px;border-radius:22px;background:var(--card);border:2px solid var(--em)}
+.back{transform:rotateY(180deg);background:var(--soft)}
+.opt{display:block;width:100%;text-align:left;margin-bottom:10px}
+.opt.ok{background:var(--soft);border:2px solid var(--em)}.opt.no{background:var(--badbg);border:2px solid var(--bad)}.opt:disabled{cursor:default}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:6}
+nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav button{border:0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;max-width:min(380px,92vw);padding:22px}dialog::backdrop{background:#0f172a99}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <div class="top"><h1>BM Pocket</h1><strong id="streak"></strong></div>
+ <div class="mode" id="mode">
+  <button data-m="baku">MPU Exam (Bahasa Baku)</button>
+  <button data-m="pasar">Campus Life (Bahasa Pasar)</button>
+ </div>
+</header>
+<main class="wrap" id="view"></main>
+<nav><div id="tabs"><button data-t="learn">Learn</button><button data-t="cards">Flashcards</button><button data-t="quiz">Mock Quiz</button></div></nav>
+<dialog id="pay">
+ <h2>Full 25-Lesson Semester Pack</h2>
+ <p>RM19 for the semester pack.</p>
+ <p class="mut" id="paymsg">This is a preview. Checkout is not connected, so you will not be charged.</p>
+ <div class="row"><button id="close">Not now</button><button class="primary" id="buy">Unlock for RM19</button></div>
+</dialog>
+<script>
+const P=[
+["Selamat pagi, nama saya Alex.","Hi, saya Alex.","Se-la-mat pa-gi, na-ma sa-ya Alex","Good morning, my name is Alex.","Always use Selamat pagi/petang in MPU oral exams."],
+["Saya berasal dari negara China.","Saya dari China.","Sa-ya ber-a-sal da-ri ne-ga-ra Chi-na","I am from China.","Berasal dari is the formal exam structure for origin."],
+["Saya belajar di Universiti Sunway.","Saya study kat Sunway.","Sa-ya be-la-jar di U-ni-ver-si-ti Sun-way","I study at Sunway University.","In Malay, “Universiti” comes before the name."],
+["Saya mengambil jurusan Perniagaan.","Saya ambil course Business.","Sa-ya meng-am-bil ju-ru-san Per-ni-a-ga-an","I am majoring in Business.","Jurusan = major/course."],
+["Terima kasih, jumpa lagi.","Thanks ya, jumpa lagi.","Te-ri-ma ka-sih, jum-pa la-gi","Thank you, see you again.","Essential polite closing for oral presentations."]];
+const Q=[
+{q:"How do you say “I study at Sunway University” in formal MPU exam Malay?",o:[
+["Saya belajar di Universiti Sunway",1,"“Belajar” is formal, and “Universiti” comes before the name."],
+["Saya belajar di Sunway Universiti",0,"This copies English word order. Malay puts “Universiti” first."],
+["Saya study di Sunway",0,"“Study” is English mixed into casual speech. Use “belajar” in the exam."]]},
+{q:"Which word means “major / field of study”?",o:[
+["Jurusan",1,"“Jurusan” is your major or course."],
+["Berasal",0,"“Berasal” is about origin, as in “berasal dari”."],
+["Selamat",0,"“Selamat” is used in greetings such as “Selamat pagi”."]]},
+{q:"In casual campus Bahasa Pasar, what word often replaces “di” (at)?",o:[
+["Kat",1,"“Kat” is the casual form of “at”: “study kat Sunway”. Keep “di” for the exam."],
+["Dari",0,"“Dari” means “from”, not “at”."],
+["Dan",0,"“Dan” means “and”."]]}];
+const $=s=>document.querySelector(s),view=$("#view");
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let mode="baku",tab="learn",over={},card=0,flipped=false,note="";
+let known=load("bm-known",{baku:[],pasar:[]});
+let quiz;const reset=()=>quiz={i:0,score:0,pick:null,order:Q.map(x=>[...x.o].sort(()=>Math.random()-.5))};reset();
+
+// streak: consecutive local days the app was opened
+const day=d=>d.toLocaleDateString("en-CA"),now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);
+let s=load("bm-streak",{d:"",n:0});
+if(s.d!==day(now)){s={d:day(now),n:s.d===day(y)?s.n+1:1};save("bm-streak",s)}
+$("#streak").textContent="🔥 "+s.n+"-day streak";
+
+const synth=window.speechSynthesis;if(synth)synth.getVoices();
+function speak(text,i){
+ const out=$("#msg"+i);
+ if(!synth||!window.SpeechSynthesisUtterance){out.textContent="Audio isn’t supported here. Read the syllables aloud instead.";return}
+ const vs=synth.getVoices(),find=p=>vs.find(v=>v.lang.toLowerCase().replace("_","-").startsWith(p));
+ const v=find("ms")||find("id");
+ const u=new SpeechSynthesisUtterance(text);u.lang=v?v.lang:"ms-MY";if(v)u.voice=v;u.rate=.85;
+ out.textContent=find("ms")?"":v?"No Malay voice found, so an Indonesian voice is reading. Pronunciation may differ.":"No Malay voice found. If it sounds wrong or silent, follow the syllables.";
+ u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")out.textContent="Audio couldn’t play. Follow the syllables instead."};
+ synth.cancel();synth.speak(u);
+}
+
+function render(){
+ document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
+ const m=mode==="baku"?0:1;
+ if(tab==="learn"){
+  view.innerHTML="<h2>Lesson 1: Self-Introduction (Perkenalkan Diri) & Campus Greetings</h2>"+P.map((p,i)=>{const r=over[i]??m;return `<article class="card"><div class="bm" lang="ms">${p[r]}</div><p class="say">${p[2]}</p><p>${p[3]}</p><div class="tip">💡 <b>Exam tip:</b> ${p[4]}</div><div class="row"><button class="primary" data-say="${i}">🔊 Listen</button><button data-swap="${i}">Show ${r?"formal Baku":"casual Pasar"}</button></div><p class="mut" id="msg${i}" role="status"></p></article>`}).join("")+'<p class="mut">The syllable guide follows the formal Baku sentence.</p>';
+ }else if(tab==="cards"){
+  const k=known[mode],p=P[card];
+  view.innerHTML=`<h2>${m?"Pasar":"Baku"} flashcards</h2><p>${k.length} of ${P.length} mastered</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${k.length}"><i style="width:${k.length*20}%"></i></div><button class="flip${flipped?" flipped":""}" id="flip"><span class="inner"><span class="face"><span class="bm">${p[3]}</span><span class="mut">Say it in Malay, then tap to check</span></span><span class="face back"><span class="bm" lang="ms">${p[m]}</span>${m?"":`<span class="say">${p[2]}</span>`}</span></span></button><p class="mut">Card ${card+1} of ${P.length}${k.includes(card)?" (mastered)":""}</p><div class="row"><button data-mark="0">Still Learning</button><button class="primary" data-mark="1">Mastered</button></div><p role="status">${note}</p>`;
+  // keep the hidden face out of screen readers
+  view.querySelectorAll(".face")[flipped?0:1].setAttribute("aria-hidden","true");
+ }else if(quiz.i<Q.length){
+  const opts=quiz.order[quiz.i],c=quiz.pick;
+  view.innerHTML=`<h2>Question ${quiz.i+1} of ${Q.length}</h2><div class="card"><b>${Q[quiz.i].q}</b></div>`+opts.map((o,i)=>`<button class="opt ${c===null?"":o[1]?"ok":i===c?"no":""}" data-ans="${i}" ${c===null?"":"disabled"}>${c!==null&&o[1]?"✓ ":c===i?"✗ ":""}${o[0]}</button>`).join("")+(c===null?"":`<div class="tip" role="status"><b>${opts[c][1]?"Betul! Correct.":"Not quite."}</b> ${opts[c][2]}${opts[c][1]?"":" <br>Correct answer: <b>"+opts.find(o=>o[1])[0]+"</b>."}</div><button class="primary opt" id="next">${quiz.i<Q.length-1?"Next question":"See my score"}</button>`);
+ }else{
+  view.innerHTML=`<div class="card" style="text-align:center"><div class="bm" style="font-size:3rem">${quiz.score}/${Q.length}</div><p>${quiz.score===Q.length?"Syabas! Full marks.":"Review Lesson 1, then try again."}</p></div><button class="primary opt" id="unlock">Unlock Full 25-Lesson Semester Pack (RM19)</button><button class="opt" id="retry">Retake quiz</button>`;
+ }
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.say){speak(P[d.say][over[d.say]??(mode==="baku"?0:1)],d.say);return}
+ if(d.m){mode=d.m;over={};flipped=false;note=""}
+ else if(d.t){tab=d.t;scrollTo(0,0)}
+ else if(d.swap){over[d.swap]=1-(over[d.swap]??(mode==="baku"?0:1))}
+ else if(b.id==="flip"){flipped=!flipped;b.classList.toggle("flipped");const f=b.querySelectorAll(".face");f[0].setAttribute("aria-hidden",flipped);f[1].setAttribute("aria-hidden",!flipped);return}
+ else if(d.mark){
+  const k=new Set(known[mode]);d.mark==="1"?k.add(card):k.delete(card);known[mode]=[...k];save("bm-known",known);
+  let n=(card+1)%P.length;while(k.has(n)&&k.size<P.length)n=(n+1)%P.length;
+  card=n;flipped=false;note=k.size===P.length?"All five mastered. Try the Mock Quiz next.":""}
+ else if(d.ans){quiz.pick=+d.ans;quiz.score+=quiz.order[quiz.i][quiz.pick][1]}
+ else if(b.id==="next"){quiz.i++;quiz.pick=null}
+ else if(b.id==="retry")reset();
+ else if(b.id==="unlock"){$("#pay").showModal();return}
+ else if(b.id==="close"){$("#pay").close();return}
+ else if(b.id==="buy"){$("#paymsg").textContent="Payments aren’t available yet. Nothing was charged.";return}
+ render();
+});
+render();
+</script>
+</body>
+</html>
